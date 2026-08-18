@@ -1,0 +1,26 @@
+services:
+  nginx:
+    image: nginx:stable-alpine
+    container_name: nginx
+
+    volumes:
+      # nginx core config
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      
+      # virtual hosts
+      - ./nginx/conf.d:/etc/nginx/conf.d:ro
+      - ./nginx/ssl:/etc/nginx/ssl:ro
+
+      # mount the static and media directories from the backend service
+      - ./backend/static:/usr/src/app/static
+      - ./media_django:/usr/src/app/media
+
+    ports:
+      - "80:80"
+      - "443:443"
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
